@@ -1,0 +1,72 @@
+openapi: 3.0.0
+info:
+  title: Parking Service API
+  version: 1.0.0
+  description: API for managing parking sites and occupancy
+servers:
+  - url: http://localhost:5002
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /api/parking/allparking:
+    get:
+      summary: Get all parking sites
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of parkings
+  /api/parking/register:
+    post:
+      summary: Register a new parking site (Admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  example: P001
+                name:
+                  type: string
+                  example: Parking 1
+                location:
+                  type: string
+                  example: Location 1
+                totalSpaces:
+                  type: number
+                  example: 100
+                feePerHour:
+                  type: number
+                  example: 10
+      responses:
+        '201':
+          description: Parking created
+  /api/parking/{code}:
+    get:
+      summary: Get parking by code
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Parking found
+  /api/parking/{code}/spaces:
+    patch:
+      summary: Update available spaces
+      responses:
+        '200':
+          description: Spaces updated

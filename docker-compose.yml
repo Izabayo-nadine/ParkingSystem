@@ -1,0 +1,67 @@
+services:
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  auth-service:
+    build: ./services/auth-service
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      # - MONGODB_URI=mongodb://mongodb:27017/parking_auth when using docker only
+      - MONGODB_URI=mongodb://host.docker.internal:27017/parking_auth  # using mongodb inside docker from local machine
+      - JWT_SECRET=super_secret_parking_key_123
+    depends_on:
+      - mongodb
+
+  parking-service:
+    build: ./services/parking-service
+    ports:
+      - "5002:5002"
+    environment:
+      - PORT=5002
+      # - MONGODB_URI=mongodb://mongodb:27017/parking_mgmt when using docker only
+      - MONGODB_URI=mongodb://host.docker.internal:27017/parking_mgmt  # using mongodb inside docker from local machine
+      - JWT_SECRET=super_secret_parking_key_123
+      - AUTH_SERVICE_URL=http://auth-service:5001
+    depends_on:
+      - mongodb
+      - auth-service
+
+  transaction-service:
+    build: ./services/transaction-service
+    ports:
+      - "5003:5003"
+    environment:
+      - PORT=5003
+      # - MONGODB_URI=mongodb://mongodb:27017/parking_transactions when using docker only
+      - MONGODB_URI=mongodb://host.docker.internal:27017/parking_transactions  # using mongodb inside docker from local machine
+      - JWT_SECRET=super_secret_parking_key_123
+      - PARKING_SERVICE_URL=http://parking-service:5002
+    depends_on:
+      - mongodb
+      - parking-service
+
+  reporting-service:
+    build: ./services/reporting-service
+    ports:
+      - "5004:5004"
+    environment:
+      - PORT=5004
+      - JWT_SECRET=super_secret_parking_key_123
+      - TRANSACTION_SERVICE_URL=http://transaction-service:5003
+      - SMTP_HOST=smtp.gmail.com
+      - SMTP_PORT=587
+      - SMTP_USER=nadineizabayo06@gmail.com
+      - SMTP_PASS=kasb ahzi ksii qhgc
+      - REPORT_RECIPIENT=nadineizabayo06@gmail.com
+    depends_on:
+      - transaction-service
+
+volumes:
+  mongo_data:
+

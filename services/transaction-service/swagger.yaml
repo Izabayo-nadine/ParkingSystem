@@ -1,0 +1,74 @@
+openapi: 3.0.0
+info:
+  title: Transaction Service API
+  version: 1.0.0
+  description: API for car entries and exits
+servers:
+  - url: http://localhost:5003
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /api/transactions:
+    get:
+      summary: Get all transactions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: startDate
+          in: query
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          schema: { type: string, format: date }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          description: List of transactions
+  /api/transactions/entry:
+    post:
+      summary: Register car entry
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plateNumber:
+                  type: string
+                  example: RAB 123 A
+                parkingCode:
+                  type: string
+                  example: PKG-01
+      responses:
+        '201':
+          description: Entry registered
+  /api/transactions/exit:
+    post:
+      summary: Register car exit
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plateNumber:
+                  type: string
+                  example: RAB 123 A
+      responses:
+        '200':
+          description: Exit registered and bill generated

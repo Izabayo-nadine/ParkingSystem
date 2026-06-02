@@ -1,0 +1,56 @@
+openapi: 3.0.0
+info:
+  title: Reporting Service API
+  version: 1.0.0
+  description: API for generating parking reports
+servers:
+  - url: http://localhost:5004
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /api/reports/entries:
+    get:
+      summary: Get car entry reports
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: startDate
+          in: query
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          schema: { type: string, format: date }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          description: Entry logs
+  /api/reports/exits:
+    get:
+      summary: Get car exit reports
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: startDate
+          in: query
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          schema: { type: string, format: date }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          description: Exit logs and revenue
